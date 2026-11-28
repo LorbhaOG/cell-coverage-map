@@ -1,0 +1,70 @@
+{
+  "app": "cell-tower-planner",
+  "version": 1,
+  "exportedAt": "2026-11-28T09:19:42.408Z",
+  "towers": [
+    {
+      "name": "Site 1",
+      "lat": 51.514084,
+      "lng": -0.085487,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 2",
+      "lat": 51.538221,
+      "lng": -0.143852,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 3",
+      "lat": 51.521775,
+      "lng": -0.174751,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 4",
+      "lat": 51.496347,
+      "lng": -0.147629,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 5",
+      "lat": 51.516434,
+      "lng": -0.125999,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 6",
+      "lat": 51.528397,
+      "lng": -0.075874,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    },
+    {
+      "name": "Site 7",
+      "lat": 51.475396,
+      "lng": -0.10952,
+      "frequency": 1800,
+      "power": 43,
+      "height": 25,
+      "environment": "urban"
+    }
+  ]
+}

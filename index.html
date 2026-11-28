@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cell Tower Planner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="map" aria-label="Cell tower map"></div>
+
+  <header class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 9v13" />
+        <path d="M8.5 17.5 12 22l3.5-4.5" />
+        <circle cx="12" cy="5" r="2.5" />
+      </svg>
+    </div>
+    <div>
+      <h1>Cell Tower Planner</h1>
+      <p>Click the map to place a tower</p>
+    </div>
+  </header>
+
+  <aside class="panel" id="panel" aria-label="Tower editor">
+    <div class="io-bar">
+      <button type="button" class="btn btn-ghost" id="exportBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3" />
+        </svg>
+        Export
+      </button>
+      <button type="button" class="btn btn-ghost" id="importBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 15V3M8 7l4-4 4 4M4 17v3h16v-3" />
+        </svg>
+        Import
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+    </div>
+
+    <div class="panel-empty" id="emptyState">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+      </div>
+      <h2>No tower selected</h2>
+      <p>Click anywhere on the map to add a cell tower, or pick one of your saved sites.</p>
+      <ul class="tower-list" id="towerList"></ul>
+    </div>
+
+    <form class="editor" id="editor" hidden>
+      <div class="editor-head">
+        <div>
+          <span class="eyebrow">Tower site</span>
+          <h2 id="towerName">Site 1</h2>
+          <p class="coords" id="towerCoords"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeBtn" title="Deselect" aria-label="Deselect tower">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div class="fields">
+        <label class="field">
+          <span class="field-label">Frequency</span>
+          <span class="input-wrap">
+            <input type="number" id="frequency" name="frequency" min="0" step="1" inputmode="decimal" />
+            <span class="unit">MHz</span>
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Tx power</span>
+          <span class="input-wrap">
+            <input type="number" id="power" name="power" step="1" inputmode="decimal" />
+            <span class="unit">dBm</span>
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Height</span>
+          <span class="input-wrap">
+            <input type="number" id="height" name="height" min="0" step="1" inputmode="decimal" />
+            <span class="unit">m</span>
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Environment</span>
+          <span class="select-wrap">
+            <select id="environment" name="environment">
+              <option value="urban">Urban</option>
+              <option value="suburban">Suburban</option>
+              <option value="rural">Rural</option>
+            </select>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </label>
+      </div>
+
+      <dl class="summary">
+        <div><dt>Band</dt><dd id="bandValue">—</dd></div>
+        <div><dt>Wavelength</dt><dd id="wavelengthValue">—</dd></div>
+        <div><dt>Position</dt><dd id="positionValue">—</dd></div>
+      </dl>
+
+      <div class="editor-actions">
+        <button type="button" class="btn btn-danger" id="deleteBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+          </svg>
+          Delete tower
+        </button>
+      </div>
+
+      <p class="hint">Edits apply instantly. Press <kbd>Esc</kbd> to deselect.</p>
+    </form>
+  </aside>
+
+  <div class="map-tools">
+    <div class="legend" aria-label="Coverage circle legend">
+      <span class="legend-title">Coverage · RSRP</span>
+      <span class="legend-item"><i class="legend-dot circle-green"></i>−85 dBm</span>
+      <span class="legend-item"><i class="legend-dot circle-yellow"></i>−100 dBm</span>
+      <span class="legend-item"><i class="legend-dot circle-red"></i>−110 dBm</span>
+    </div>
+
+    <div class="heatmap-card">
+      <label class="heatmap-toggle">
+        <input type="checkbox" id="heatmapToggle" />
+        <span>Heatmap</span>
+      </label>
+      <div class="stats" id="heatmapStats" hidden>
+        <div class="stat">
+          <span class="stats-value" id="heatmapPercent">0.0%</span>
+          <span class="stats-caption">of the visible area at −110 dBm or better</span>
+        </div>
+        <div class="stat">
+          <span class="stats-value stats-value-weak" id="weakPercent">0.0%</span>
+          <span class="stats-caption">weak-signal zones (−110 to −100 dBm)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
